@@ -8,495 +8,183 @@
   <title>DJ Tour Finder</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --neon-purple: #bf5fff;
-      --neon-cyan: #00f5ff;
-      --neon-pink: #ff2d78;
+      --purple: #bf5fff;
+      --cyan: #00f5ff;
+      --pink: #ff2d78;
       --bg: #080810;
-      --card-bg: rgba(255,255,255,0.04);
-      --card-border: rgba(255,255,255,0.08);
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
     }
-
-    html, body {
-      height: 100%;
-      background: var(--bg);
-      color: #fff;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      overflow-x: hidden;
-    }
-
-    /* Animated background */
+    html, body { height: 100%; background: var(--bg); color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif; overflow-x: hidden; }
     body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
+      content: ''; position: fixed; inset: 0; z-index: 0;
       background:
         radial-gradient(ellipse 80% 60% at 20% 10%, rgba(191,95,255,0.15) 0%, transparent 60%),
         radial-gradient(ellipse 60% 80% at 80% 90%, rgba(0,245,255,0.10) 0%, transparent 60%),
         radial-gradient(ellipse 50% 50% at 50% 50%, rgba(255,45,120,0.07) 0%, transparent 70%);
-      z-index: 0;
       animation: bgPulse 8s ease-in-out infinite alternate;
     }
+    @keyframes bgPulse { 0% { opacity: 0.7; } 100% { opacity: 1; } }
 
-    @keyframes bgPulse {
-      0%   { opacity: 0.7; }
-      100% { opacity: 1; }
-    }
+    /* ── SCREENS ── */
+    .screen { position: relative; z-index: 1; min-height: 100dvh; display: flex; flex-direction: column; padding: env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,0); }
+    .screen.hidden { display: none; }
 
-    .app {
-      position: relative;
-      z-index: 1;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding: env(safe-area-inset-top, 20px) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
-    }
+    /* ── SETUP SCREEN ── */
+    .setup-inner { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 32px 24px 48px; gap: 28px; }
+    .setup-icon { font-size: 56px; text-align: center; filter: drop-shadow(0 0 20px rgba(191,95,255,0.5)); animation: floatIcon 3s ease-in-out infinite; }
+    @keyframes floatIcon { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    .setup-title { font-size: 30px; font-weight: 800; letter-spacing: -1px; text-align: center;
+      background: linear-gradient(135deg, #fff 0%, var(--purple) 50%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .setup-sub { font-size: 15px; color: rgba(255,255,255,0.45); text-align: center; line-height: 1.5; }
+    .setup-steps { display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; gap: 12px; align-items: flex-start; }
+    .step-num { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--purple), var(--pink)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+    .step-text { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.5; }
+    .step-text a { color: var(--cyan); text-decoration: none; }
+    .key-input-wrap { display: flex; flex-direction: column; gap: 10px; }
+    .key-input { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px;
+      padding: 14px 18px; color: #fff; font-size: 15px; outline: none; width: 100%; caret-color: var(--purple);
+      font-family: 'SF Mono', monospace; letter-spacing: 0.5px; }
+    .key-input::placeholder { color: rgba(255,255,255,0.25); font-family: -apple-system, sans-serif; letter-spacing: 0; }
+    .key-input:focus { border-color: rgba(191,95,255,0.6); box-shadow: 0 0 0 3px rgba(191,95,255,0.12); }
+    .btn-primary { background: linear-gradient(135deg, var(--purple), var(--pink)); border: none; border-radius: 14px;
+      padding: 16px; color: #fff; font-size: 17px; font-weight: 700; cursor: pointer; width: 100%;
+      box-shadow: 0 4px 24px rgba(191,95,255,0.4); transition: transform 0.15s, opacity 0.15s; }
+    .btn-primary:active { transform: scale(0.97); opacity: 0.85; }
 
-    /* Header */
-    .header {
-      text-align: center;
-      padding: 48px 24px 32px;
-    }
+    /* ── MAIN SCREEN ── */
+    .header { text-align: center; padding: 40px 24px 24px; }
+    .logo { font-size: 12px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--purple); margin-bottom: 10px; }
+    .title { font-size: 36px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05;
+      background: linear-gradient(135deg, #fff 0%, var(--purple) 50%, var(--cyan) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .subtitle { margin-top: 8px; font-size: 14px; color: rgba(255,255,255,0.4); }
+    .key-badge { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px;
+      font-size: 11px; color: rgba(255,255,255,0.3); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .key-badge:active { color: rgba(255,255,255,0.6); }
+    .key-dot { width: 6px; height: 6px; border-radius: 50%; background: #00ff96; }
 
-    .logo {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--neon-purple);
-      margin-bottom: 12px;
-      opacity: 0.9;
-    }
-
-    .title {
-      font-size: 38px;
-      font-weight: 800;
-      letter-spacing: -1.5px;
-      line-height: 1.05;
-      background: linear-gradient(135deg, #fff 0%, var(--neon-purple) 50%, var(--neon-cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-
-    .subtitle {
-      margin-top: 10px;
-      font-size: 15px;
-      color: rgba(255,255,255,0.4);
-      font-weight: 400;
-    }
-
-    /* Search */
-    .search-section {
-      padding: 0 20px 32px;
-    }
-
-    .search-box {
-      display: flex;
-      gap: 10px;
-      background: rgba(255,255,255,0.05);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 18px;
-      padding: 6px 6px 6px 20px;
-      align-items: center;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-
-    .search-box:focus-within {
-      border-color: rgba(191,95,255,0.6);
-      box-shadow: 0 0 0 3px rgba(191,95,255,0.12), 0 0 30px rgba(191,95,255,0.1);
-    }
-
-    .search-input {
-      flex: 1;
-      background: none;
-      border: none;
-      outline: none;
-      color: #fff;
-      font-size: 17px;
-      font-weight: 500;
-      min-width: 0;
-      caret-color: var(--neon-purple);
-    }
-
-    .search-input::placeholder {
-      color: rgba(255,255,255,0.3);
-      font-weight: 400;
-    }
-
-    .search-btn {
-      background: linear-gradient(135deg, var(--neon-purple), var(--neon-pink));
-      border: none;
-      border-radius: 12px;
-      width: 46px;
-      height: 46px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      transition: transform 0.15s, opacity 0.15s;
-      box-shadow: 0 4px 20px rgba(191,95,255,0.4);
-    }
-
+    .search-section { padding: 0 20px 24px; }
+    .search-box { display: flex; gap: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 6px 6px 6px 20px; align-items: center; transition: border-color 0.2s, box-shadow 0.2s; }
+    .search-box:focus-within { border-color: rgba(191,95,255,0.6); box-shadow: 0 0 0 3px rgba(191,95,255,0.12), 0 0 30px rgba(191,95,255,0.08); }
+    .search-input { flex: 1; background: none; border: none; outline: none; color: #fff; font-size: 17px; font-weight: 500; min-width: 0; caret-color: var(--purple); }
+    .search-input::placeholder { color: rgba(255,255,255,0.3); font-weight: 400; }
+    .search-btn { background: linear-gradient(135deg, var(--purple), var(--pink)); border: none; border-radius: 12px;
+      width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+      flex-shrink: 0; box-shadow: 0 4px 20px rgba(191,95,255,0.4); transition: transform 0.15s, opacity 0.15s; }
     .search-btn:active { transform: scale(0.93); opacity: 0.85; }
-
     .search-btn svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
-    /* Content area */
-    .content {
-      flex: 1;
-      padding: 0 20px 40px;
-    }
+    .content { flex: 1; padding: 0 20px 40px; }
 
-    /* Empty state */
-    .empty-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px 20px;
-      text-align: center;
-      gap: 16px;
-    }
+    .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 50px 20px; text-align: center; gap: 14px; }
+    .empty-icon { font-size: 60px; filter: drop-shadow(0 0 20px rgba(191,95,255,0.5)); animation: floatIcon 3s ease-in-out infinite; }
+    .empty-state h2 { font-size: 20px; font-weight: 600; color: rgba(255,255,255,0.7); }
+    .empty-state p { font-size: 14px; color: rgba(255,255,255,0.35); max-width: 260px; line-height: 1.5; }
 
-    .empty-icon {
-      font-size: 64px;
-      filter: drop-shadow(0 0 20px rgba(191,95,255,0.5));
-      animation: floatIcon 3s ease-in-out infinite;
-    }
+    .suggestions { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .suggestion-label { width: 100%; font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,0.3); }
+    .chip { font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.7); cursor: pointer;
+      transition: background 0.15s, border-color 0.15s; -webkit-tap-highlight-color: transparent; }
+    .chip:active { background: rgba(191,95,255,0.15); border-color: rgba(191,95,255,0.4); color: #fff; }
 
-    @keyframes floatIcon {
-      0%, 100% { transform: translateY(0px); }
-      50%       { transform: translateY(-10px); }
-    }
-
-    .empty-state h2 {
-      font-size: 20px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.7);
-    }
-
-    .empty-state p {
-      font-size: 14px;
-      color: rgba(255,255,255,0.35);
-      max-width: 260px;
-      line-height: 1.5;
-    }
-
-    /* Loading */
-    .loading {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px;
-      gap: 20px;
-    }
-
+    .loading { display: none; flex-direction: column; align-items: center; padding: 60px 20px; gap: 20px; }
     .loading.visible { display: flex; }
+    .equalizer { display: flex; align-items: flex-end; gap: 5px; height: 48px; }
+    .bar { width: 6px; background: linear-gradient(to top, var(--purple), var(--cyan)); border-radius: 3px; animation: eq 0.8s ease-in-out infinite alternate; }
+    .bar:nth-child(1){animation-delay:0s;height:30%} .bar:nth-child(2){animation-delay:.1s;height:70%}
+    .bar:nth-child(3){animation-delay:.2s;height:45%} .bar:nth-child(4){animation-delay:.3s;height:90%}
+    .bar:nth-child(5){animation-delay:.15s;height:55%} .bar:nth-child(6){animation-delay:.25s;height:35%}
+    .bar:nth-child(7){animation-delay:.05s;height:75%}
+    @keyframes eq { from { transform: scaleY(0.2); } to { transform: scaleY(1); } }
+    .loading-text { font-size: 15px; color: rgba(255,255,255,0.5); font-weight: 500; }
 
-    .equalizer {
-      display: flex;
-      align-items: flex-end;
-      gap: 5px;
-      height: 48px;
-    }
+    .msg-state { display: none; flex-direction: column; align-items: center; padding: 60px 20px; text-align: center; gap: 12px; }
+    .msg-state.visible { display: flex; }
+    .msg-icon { font-size: 48px; }
+    .msg-state h2 { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.8); }
+    .msg-state p { font-size: 14px; color: rgba(255,255,255,0.35); max-width: 260px; line-height: 1.5; }
 
-    .bar {
-      width: 6px;
-      background: linear-gradient(to top, var(--neon-purple), var(--neon-cyan));
-      border-radius: 3px;
-      animation: eq 0.8s ease-in-out infinite alternate;
-    }
-
-    .bar:nth-child(1) { animation-delay: 0s;    height: 30%; }
-    .bar:nth-child(2) { animation-delay: 0.1s;  height: 70%; }
-    .bar:nth-child(3) { animation-delay: 0.2s;  height: 45%; }
-    .bar:nth-child(4) { animation-delay: 0.3s;  height: 90%; }
-    .bar:nth-child(5) { animation-delay: 0.15s; height: 55%; }
-    .bar:nth-child(6) { animation-delay: 0.25s; height: 35%; }
-    .bar:nth-child(7) { animation-delay: 0.05s; height: 75%; }
-
-    @keyframes eq {
-      from { transform: scaleY(0.2); }
-      to   { transform: scaleY(1); }
-    }
-
-    .loading-text {
-      font-size: 15px;
-      color: rgba(255,255,255,0.5);
-      font-weight: 500;
-    }
-
-    /* Results header */
-    .results-header {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
+    .results-header { display: none; align-items: center; justify-content: space-between; margin-bottom: 16px; }
     .results-header.visible { display: flex; }
+    .artist-name { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; }
+    .event-count { font-size: 13px; font-weight: 600; color: var(--purple); background: rgba(191,95,255,0.12); border: 1px solid rgba(191,95,255,0.25); padding: 4px 12px; border-radius: 20px; }
 
-    .artist-name {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    .event-count {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--neon-purple);
-      background: rgba(191,95,255,0.12);
-      border: 1px solid rgba(191,95,255,0.25);
-      padding: 4px 12px;
-      border-radius: 20px;
-    }
-
-    /* Event cards */
-    .events-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .event-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
-      animation: cardIn 0.35s ease both;
-      text-decoration: none;
-      color: inherit;
-      cursor: pointer;
-    }
-
-    .event-card:active {
-      transform: scale(0.97);
-      border-color: rgba(191,95,255,0.4);
-    }
-
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    .event-date-box {
-      background: linear-gradient(135deg, rgba(191,95,255,0.2), rgba(0,245,255,0.1));
-      border: 1px solid rgba(191,95,255,0.3);
-      border-radius: 12px;
-      padding: 10px 12px;
-      text-align: center;
-      min-width: 52px;
-      flex-shrink: 0;
-    }
-
-    .date-month {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 1.5px;
-      text-transform: uppercase;
-      color: var(--neon-purple);
-    }
-
-    .date-day {
-      font-size: 24px;
-      font-weight: 800;
-      line-height: 1.1;
-      color: #fff;
-    }
-
-    .date-year {
-      font-size: 10px;
-      color: rgba(255,255,255,0.4);
-      font-weight: 500;
-    }
-
-    .event-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .event-venue {
-      font-size: 15px;
-      font-weight: 600;
-      color: #fff;
-      margin-bottom: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .event-location {
-      font-size: 13px;
-      color: rgba(255,255,255,0.5);
-      margin-bottom: 8px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .event-location::before {
-      content: '📍 ';
-      font-size: 11px;
-    }
-
-    .event-tags {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 8px;
-      letter-spacing: 0.3px;
-    }
-
-    .tag-tickets {
-      background: rgba(0,245,255,0.12);
-      color: var(--neon-cyan);
-      border: 1px solid rgba(0,245,255,0.25);
-    }
-
-    .tag-sold-out {
-      background: rgba(255,45,120,0.12);
-      color: var(--neon-pink);
-      border: 1px solid rgba(255,45,120,0.25);
-    }
-
-    .tag-free {
-      background: rgba(0,255,150,0.12);
-      color: #00ff96;
-      border: 1px solid rgba(0,255,150,0.25);
-    }
-
-    .event-arrow {
-      color: rgba(255,255,255,0.25);
-      font-size: 18px;
-      flex-shrink: 0;
-      align-self: center;
-    }
-
-    /* Error state */
-    .error-state {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px;
-      text-align: center;
-      gap: 12px;
-    }
-
-    .error-state.visible { display: flex; }
-
-    .error-icon { font-size: 48px; }
-
-    .error-state h2 {
-      font-size: 18px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.8);
-    }
-
-    .error-state p {
-      font-size: 14px;
-      color: rgba(255,255,255,0.35);
-      max-width: 260px;
-      line-height: 1.5;
-    }
-
-    /* No results */
-    .no-results {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 60px 20px;
-      text-align: center;
-      gap: 12px;
-    }
-
-    .no-results.visible { display: flex; }
-    .no-results-icon { font-size: 48px; }
-    .no-results h2 { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.8); }
-    .no-results p { font-size: 14px; color: rgba(255,255,255,0.35); max-width: 260px; line-height: 1.5; }
-
-    /* Popular DJs chips */
-    .suggestions {
-      margin-top: 8px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .suggestion-label {
-      width: 100%;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      color: rgba(255,255,255,0.3);
-      margin-bottom: 2px;
-    }
-
-    .chip {
-      font-size: 13px;
-      font-weight: 500;
-      padding: 7px 14px;
-      border-radius: 20px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.05);
-      color: rgba(255,255,255,0.7);
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .chip:active {
-      background: rgba(191,95,255,0.15);
-      border-color: rgba(191,95,255,0.4);
-      color: #fff;
-    }
+    .events-list { display: flex; flex-direction: column; gap: 12px; }
+    .event-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px;
+      display: flex; gap: 14px; align-items: flex-start; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      text-decoration: none; color: inherit; animation: cardIn 0.35s ease both; transition: border-color 0.15s; }
+    .event-card:active { border-color: rgba(191,95,255,0.4); transform: scale(0.97); }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    .date-box { background: linear-gradient(135deg, rgba(191,95,255,0.2), rgba(0,245,255,0.1));
+      border: 1px solid rgba(191,95,255,0.3); border-radius: 12px; padding: 10px 12px; text-align: center; min-width: 52px; flex-shrink: 0; }
+    .date-month { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--purple); }
+    .date-day { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .date-year { font-size: 10px; color: rgba(255,255,255,0.4); }
+    .event-info { flex: 1; min-width: 0; }
+    .event-venue { font-size: 15px; font-weight: 600; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .event-location { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .event-location::before { content: '\1F4CD  '; font-size: 11px; }
+    .event-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 8px; }
+    .tag-tickets { background: rgba(0,245,255,0.12); color: var(--cyan); border: 1px solid rgba(0,245,255,0.25); }
+    .tag-sold-out { background: rgba(255,45,120,0.12); color: var(--pink); border: 1px solid rgba(255,45,120,0.25); }
+    .event-arrow { color: rgba(255,255,255,0.2); font-size: 18px; flex-shrink: 0; align-self: center; }
   </style>
 </head>
 <body>
-  <div class="app">
+
+  <!-- SETUP SCREEN -->
+  <div class="screen" id="setupScreen">
+    <div class="setup-inner">
+      <div class="setup-icon">🎧</div>
+      <div>
+        <div class="setup-title">DJ Tour Finder</div>
+        <div class="setup-sub" style="margin-top:8px">Needs a free Ticketmaster API key to search live events</div>
+      </div>
+      <div class="setup-steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Go to <a href="https://developer-acct.ticketmaster.com/user/register" target="_blank">developer.ticketmaster.com</a> and create a free account</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">Copy your <strong>Consumer Key</strong> from the My Apps page</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Paste it below and tap Save</div>
+        </div>
+      </div>
+      <div class="key-input-wrap">
+        <input class="key-input" id="keyInput" type="text" placeholder="Paste API key here..." autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" />
+        <button class="btn-primary" id="saveKeyBtn">Save &amp; Start Searching</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN SCREEN -->
+  <div class="screen hidden" id="mainScreen">
     <div class="header">
       <div class="logo">&#9835; Tour Radar</div>
       <h1 class="title">Find Your DJ</h1>
       <p class="subtitle">Upcoming shows — next 6 months</p>
+      <div class="key-badge" id="changeKeyBtn"><span class="key-dot"></span> API key saved &middot; tap to change</div>
     </div>
 
     <div class="search-section">
       <div class="search-box">
-        <input
-          class="search-input"
-          id="searchInput"
-          type="text"
-          placeholder="Search a DJ or artist..."
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-        <button class="search-btn" id="searchBtn" aria-label="Search">
-          <svg viewBox="0 0 24 24">
-            <circle cx="11" cy="11" r="8"/>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-          </svg>
+        <input class="search-input" id="searchInput" type="text" placeholder="Search a DJ or artist..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button class="search-btn" id="searchBtn">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
       </div>
-
-      <div class="suggestions" id="suggestions">
+      <div class="suggestions" id="suggestions" style="margin-top:12px">
         <span class="suggestion-label">Try</span>
         <span class="chip" onclick="quickSearch('Fisher')">Fisher</span>
         <span class="chip" onclick="quickSearch('Carl Cox')">Carl Cox</span>
@@ -508,42 +196,33 @@
     </div>
 
     <div class="content">
-      <!-- Empty state -->
       <div class="empty-state" id="emptyState">
         <div class="empty-icon">🎧</div>
         <h2>Search a DJ above</h2>
         <p>See where they're spinning across the next 6 months, worldwide</p>
       </div>
 
-      <!-- Loading -->
       <div class="loading" id="loading">
         <div class="equalizer">
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
-          <div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div>
           <div class="bar"></div>
         </div>
         <div class="loading-text" id="loadingText">Looking up tour dates…</div>
       </div>
 
-      <!-- Error -->
-      <div class="error-state" id="errorState">
-        <div class="error-icon">⚡</div>
+      <div class="msg-state" id="errorState">
+        <div class="msg-icon">⚡</div>
         <h2>Couldn't load events</h2>
-        <p>Check your connection and try again</p>
+        <p id="errorMsg">Check your connection and try again</p>
       </div>
 
-      <!-- No results -->
-      <div class="no-results" id="noResults">
-        <div class="no-results-icon">🔇</div>
+      <div class="msg-state" id="noResults">
+        <div class="msg-icon">🔇</div>
         <h2>No upcoming shows</h2>
-        <p id="noResultsText">No tour dates found for the next 6 months. Check back soon!</p>
+        <p id="noResultsText">No tour dates found in the next 6 months.</p>
       </div>
 
-      <!-- Results -->
       <div class="results-header" id="resultsHeader">
         <div class="artist-name" id="artistName"></div>
         <div class="event-count" id="eventCount"></div>
@@ -553,144 +232,147 @@
   </div>
 
   <script>
+    const STORAGE_KEY = 'tm_api_key';
+
+    function getKey() { return localStorage.getItem(STORAGE_KEY) || ''; }
+    function saveKey(k) { localStorage.setItem(STORAGE_KEY, k.trim()); }
+    function clearKey() { localStorage.removeItem(STORAGE_KEY); }
+
+    function showMain() {
+      document.getElementById('setupScreen').classList.add('hidden');
+      document.getElementById('mainScreen').classList.remove('hidden');
+    }
+    function showSetup() {
+      document.getElementById('mainScreen').classList.add('hidden');
+      document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    // Init
+    if (getKey()) showMain(); else showSetup();
+
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      const val = document.getElementById('keyInput').value.trim();
+      if (!val) { alert('Please paste your API key first.'); return; }
+      saveKey(val);
+      showMain();
+    });
+
+    document.getElementById('changeKeyBtn').addEventListener('click', () => {
+      clearKey();
+      document.getElementById('keyInput').value = '';
+      showSetup();
+    });
+
+    // Search
     const searchInput = document.getElementById('searchInput');
-    const searchBtn   = document.getElementById('searchBtn');
+    document.getElementById('searchBtn').addEventListener('click', () => doSearch(searchInput.value));
+    searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') { searchInput.blur(); doSearch(searchInput.value); } });
+
+    function quickSearch(name) { searchInput.value = name; doSearch(name); }
 
     function showOnly(id) {
       ['emptyState','loading','errorState','noResults'].forEach(sid => {
         const el = document.getElementById(sid);
-        el.style.display = 'none';
-        el.classList.remove('visible');
+        el.style.display = 'none'; el.classList.remove('visible');
       });
       document.getElementById('resultsHeader').classList.remove('visible');
       document.getElementById('eventsList').innerHTML = '';
       if (id) {
         const el = document.getElementById(id);
-        el.style.display = 'flex';
-        el.classList.add('visible');
+        el.style.display = 'flex'; el.classList.add('visible');
       }
     }
 
-    function formatDate(dateStr) {
-      const d = new Date(dateStr);
-      return {
-        month: d.toLocaleString('en-US', { month: 'short' }).toUpperCase(),
-        day:   d.getDate(),
-        year:  d.getFullYear(),
-        full:  d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-      };
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
-    function buildEventCard(event, index) {
-      const { month, day, year } = formatDate(event.datetime);
-      const venue    = event.venue?.name || 'Venue TBA';
-      const city     = [event.venue?.city, event.venue?.country].filter(Boolean).join(', ');
-      const ticketUrl = event.url || '#';
-      const isSoldOut = event.offers?.some(o => o.status === 'unavailable') || false;
+    function buildCard(ev, index) {
+      const d = new Date(ev.dates.start.dateTime || ev.dates.start.localDate);
+      const month = d.toLocaleString('en-US',{month:'short'}).toUpperCase();
+      const day = d.getDate(), year = d.getFullYear();
+      const venue = ev._embedded?.venues?.[0];
+      const venueName = venue?.name || 'Venue TBA';
+      const city = [venue?.city?.name, venue?.country?.name].filter(Boolean).join(', ') || 'Location TBA';
+      const url = ev.url || '#';
+      const avail = ev.dates?.status?.code;
+      const soldOut = avail === 'offsale' || avail === 'cancelled';
 
       const card = document.createElement('a');
       card.className = 'event-card';
-      card.href = ticketUrl;
-      card.target = '_blank';
-      card.rel = 'noopener noreferrer';
+      card.href = url; card.target = '_blank'; card.rel = 'noopener noreferrer';
       card.style.animationDelay = `${index * 0.05}s`;
 
-      let tagHTML = '';
-      if (isSoldOut) {
-        tagHTML = '<span class="tag tag-sold-out">Sold Out</span>';
-      } else if (ticketUrl && ticketUrl !== '#') {
-        tagHTML = '<span class="tag tag-tickets">Tickets</span>';
-      }
+      const tagHTML = soldOut
+        ? '<span class="tag tag-sold-out">Off Sale</span>'
+        : url !== '#' ? '<span class="tag tag-tickets">Tickets</span>' : '';
 
       card.innerHTML = `
-        <div class="event-date-box">
+        <div class="date-box">
           <div class="date-month">${month}</div>
           <div class="date-day">${day}</div>
           <div class="date-year">${year}</div>
         </div>
         <div class="event-info">
-          <div class="event-venue">${escapeHTML(venue)}</div>
-          <div class="event-location">${escapeHTML(city || 'Location TBA')}</div>
+          <div class="event-venue">${esc(venueName)}</div>
+          <div class="event-location">${esc(city)}</div>
           <div class="event-tags">${tagHTML}</div>
         </div>
-        <div class="event-arrow">›</div>
-      `;
+        <div class="event-arrow">›</div>`;
       return card;
     }
 
-    function escapeHTML(str) {
-      return String(str)
-        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
-        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    async function searchArtist(name) {
+    async function doSearch(name) {
       if (!name.trim()) return;
+      const key = getKey();
+      if (!key) { showSetup(); return; }
 
       document.getElementById('suggestions').style.display = 'none';
       showOnly('loading');
       document.getElementById('loadingText').textContent = `Looking up ${name}…`;
 
       try {
-        const encoded = encodeURIComponent(name.trim());
-        const res = await fetch(
-          `https://rest.bandsintown.com/artists/${encoded}/events?app_id=dj_tour_finder&date=upcoming`,
-          { signal: AbortSignal.timeout(10000) }
-        );
+        const now = new Date();
+        const end = new Date(); end.setMonth(end.getMonth() + 6);
+        const fmt = d => d.toISOString().split('.')[0] + 'Z';
 
+        const url = `https://app.ticketmaster.com/discovery/v2/events.json?` +
+          `keyword=${encodeURIComponent(name.trim())}` +
+          `&classificationName=music` +
+          `&startDateTime=${fmt(now)}` +
+          `&endDateTime=${fmt(end)}` +
+          `&sort=date,asc` +
+          `&size=50` +
+          `&apikey=${encodeURIComponent(key)}`;
+
+        const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+        if (res.status === 401) {
+          document.getElementById('errorMsg').textContent = 'Invalid API key. Tap the key badge at the top to update it.';
+          showOnly('errorState'); return;
+        }
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
-
-        // Handle artist not found
-        if (!Array.isArray(data)) throw new Error('Invalid response');
-
-        // Filter to next 6 months
-        const now = new Date();
-        const sixMonths = new Date();
-        sixMonths.setMonth(sixMonths.getMonth() + 6);
-
-        const events = data.filter(e => {
-          const d = new Date(e.datetime);
-          return d >= now && d <= sixMonths;
-        }).sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+        const events = data._embedded?.events || [];
 
         if (events.length === 0) {
-          document.getElementById('noResultsText').textContent =
-            `No tour dates found for ${name} in the next 6 months. Check back soon!`;
-          showOnly('noResults');
-          return;
+          document.getElementById('noResultsText').textContent = `No shows found for "${name}" in the next 6 months.`;
+          showOnly('noResults'); return;
         }
 
         showOnly(null);
-
-        const header = document.getElementById('resultsHeader');
-        header.classList.add('visible');
+        document.getElementById('resultsHeader').classList.add('visible');
         document.getElementById('artistName').textContent = name;
-        document.getElementById('eventCount').textContent =
-          `${events.length} show${events.length !== 1 ? 's' : ''}`;
-
+        document.getElementById('eventCount').textContent = `${events.length} show${events.length !== 1 ? 's' : ''}`;
         const list = document.getElementById('eventsList');
-        events.forEach((event, i) => list.appendChild(buildEventCard(event, i)));
+        events.forEach((ev, i) => list.appendChild(buildCard(ev, i)));
 
       } catch (err) {
         console.error(err);
+        document.getElementById('errorMsg').textContent = 'Check your connection and try again.';
         showOnly('errorState');
       }
     }
-
-    function quickSearch(name) {
-      searchInput.value = name;
-      searchArtist(name);
-    }
-
-    searchBtn.addEventListener('click', () => searchArtist(searchInput.value));
-    searchInput.addEventListener('keydown', e => {
-      if (e.key === 'Enter') {
-        searchInput.blur();
-        searchArtist(searchInput.value);
-      }
-    });
   </script>
 </body>
 </html>
