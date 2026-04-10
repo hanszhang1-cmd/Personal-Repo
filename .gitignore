@@ -1,0 +1,11 @@
+# StubHub monitor — runtime-generated files (contain personal data / logs)
+stubhub_monitor/price_log.json
+stubhub_monitor/monitor.log
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/

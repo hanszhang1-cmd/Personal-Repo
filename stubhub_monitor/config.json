@@ -1,0 +1,39 @@
+{
+  "_comment": "Copy this file to config.json (it already is config.json) and fill in your settings.",
+
+  "check_interval_minutes": 30,
+  "alert_cooldown_minutes": 60,
+
+  "alerts": {
+    "email": {
+      "enabled": false,
+      "_comment_email": [
+        "For Gmail: enable 2-Step Verification, then create an App Password at",
+        "https://myaccount.google.com/apppasswords and paste it as 'password'.",
+        "Never use your real Gmail password here."
+      ],
+      "smtp_host": "smtp.gmail.com",
+      "smtp_port": 587,
+      "username": "your_gmail@gmail.com",
+      "password": "xxxx xxxx xxxx xxxx",
+      "to": "recipient@example.com"
+    },
+    "slack": {
+      "enabled": false,
+      "_comment_slack": [
+        "Create an Incoming Webhook at https://api.slack.com/messaging/webhooks",
+        "and paste the webhook URL below."
+      ],
+      "webhook_url": "YOUR_SLACK_WEBHOOK_URL_HERE"
+    }
+  },
+
+  "events": [
+    {
+      "_comment": "Replace with a real StubHub event URL and your max price.",
+      "name": "Example Artist - Venue Name, City",
+      "url": "https://www.stubhub.com/example-artist-city-tickets-mm-dd-yyyy/event/123456789/",
+      "max_price": 100.00
+    }
+  ]
+}
